@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>광고주 DB실적 시뮬레이터</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h1>Ads Simulator</h1>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="simulation"><i class="fa-solid fa-wand-magic-sparkles"></i> 시뮬레이션</li>
+                <li data-tab="data"><i class="fa-solid fa-clipboard-list"></i> 과거 데이터 현황</li>
+                <li data-tab="statistics"><i class="fa-solid fa-chart-pie"></i> 패턴 통계</li>
+                <li data-tab="settings"><i class="fa-solid fa-gear"></i> 설정</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="header-title">
+                    <h2 id="current-tab-title">시뮬레이션</h2>
+                    <p id="current-tab-desc">오늘의 실적을 바탕으로 남은 시간의 결과를 예측합니다.</p>
+                </div>
+                <div class="header-actions">
+                    <span class="status-badge" id="data-status"><i class="fa-solid fa-circle-check"></i> 데이터 로드 완료</span>
+                    <button class="btn btn-primary" id="refresh-btn"><i class="fa-solid fa-rotate-right"></i> 데이터 갱신</button>
+                </div>
+            </header>
+
+            <!-- Tab: Simulation -->
+            <section id="tab-simulation" class="tab-content active">
+                <div class="cards-row">
+                    <!-- Input Card -->
+                    <div class="glass-card input-card">
+                        <h3><i class="fa-regular fa-clock"></i> 당일 실적 입력</h3>
+                        <div class="form-group">
+                            <label>기준 지표</label>
+                            <select id="sim-metric">
+                                <option value="워크인 총계">워크인 총계</option>
+                                <option value="상품">상품</option>
+                                <option value="보장분석">보장분석</option>
+                            </select>
+                        </div>
+                        <div class="time-inputs" id="time-inputs-container">
+                            <!-- JS will generate inputs from 10:00 to 17:00 -->
+                        </div>
+                        <button class="btn btn-accent w-100" id="run-sim-btn"><i class="fa-solid fa-play"></i> 예측 시뮬레이션 실행</button>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="summary-container">
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon purple"><i class="fa-solid fa-bullseye"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">18시 최종 예측값</span>
+                                <h3 class="stat-value" id="pred-18h">0</h3>
+                            </div>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon blue"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">10시 대비 성장 배율</span>
+                                <h3 class="stat-value" id="pred-ratio">0.00x</h3>
+                            </div>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon green"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">예측 신뢰도</span>
+                                <h3 class="stat-value" id="pred-confidence">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card -->
+                <div class="glass-card chart-card mt-4">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-area"></i> 시간대별 실적 추이 예측</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="simulationChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Data Status -->
+            <section id="tab-data" class="tab-content">
+                <div class="glass-card mt-4 table-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-database"></i> 수집된 실적 데이터 (최근 순)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="data-table">
+                            <thead>
+                                <tr>
+                                    <th>날짜</th>
+                                    <th>요일</th>
+                                    <th>지표</th>
+                                    <th>10시</th>
+                                    <th>11시</th>
+                                    <th>12시</th>
+                                    <th>13시</th>
+                                    <th>14시</th>
+                                    <th>15시</th>
+                                    <th>16시</th>
+                                    <th>17시</th>
+                                    <th>18시(예측)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Statistics -->
+            <section id="tab-statistics" class="tab-content">
+                <div class="glass-card mt-4 table-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-square-poll-vertical"></i> 요일별/지표별 학습된 패턴 배율 (10시 기준)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="stats-table">
+                            <thead>
+                                <tr>
+                                    <th>지표</th>
+                                    <th>요일</th>
+                                    <th>11시</th>
+                                    <th>12시</th>
+                                    <th>13시</th>
+                                    <th>14시</th>
+                                    <th>15시</th>
+                                    <th>16시</th>
+                                    <th>17시</th>
+                                    <th>18시</th>
+                                    <th>신뢰도</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Settings -->
+            <section id="tab-settings" class="tab-content">
+                <div class="glass-card mt-4 settings-card">
+                    <h3><i class="fa-solid fa-link"></i> 구글 시트 연동 설정</h3>
+                    <p class="text-muted mb-4">구글 시트의 [파일] > [공유] > [웹에 게시] 에서 'CSV' 형식으로 게시한 링크를 아래에 붙여넣으세요.</p>
+                    
+                    <div class="form-group">
+                        <label>CSV 웹 게시 URL</label>
+                        <input type="text" id="csv-url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">
+                    </div>
+                    <button class="btn btn-primary mt-2" id="save-settings-btn">저장 및 데이터 불러오기</button>
+                    
+                    <div class="helper-box mt-4">
+                        <h4><i class="fa-solid fa-circle-info"></i> 임시 모의 데이터 사용 중</h4>
+                        <p>현재 URL이 입력되지 않아, 앱 내부에 저장된 데모 데이터로 구동되고 있습니다. 실제 데이터를 보려면 CSV 링크를 등록해주세요.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
